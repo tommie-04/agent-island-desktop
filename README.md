@@ -16,7 +16,7 @@ Mac 实机截图，来自同一次 Codex 工作会话
 
 **[先在浏览器体验网页作品 ↗](https://tommie-04.github.io/portfolio/agent-island/)** · [安装指引](INSTALL_FOR_AGENTS.md) · [作品集](https://github.com/tommie-04/portfolio)
 
-网页可以试用预设任务和模型 API。桌宠独立运行，只观察这台 Mac 的 Codex 事件，无需填写模型密钥或注册新账号。
+网页可以试用预设任务和模型 API。桌宠独立运行，
 
 ### 让你的 Agent 安装
 
@@ -30,17 +30,6 @@ Mac 实机截图，来自同一次 Codex 工作会话
 
 只想看看桌宠时，把「并接入我的 Codex」换成「先不接入 Codex」。
 
-### 手动安装
-
-首版从源码构建。准备 macOS 13 或更高版本、Xcode Command Line Tools（包括 Swift）、Git、Node.js 20+ 和 npm。已在 Apple Silicon 的 macOS 26 上验证，Intel Mac 未实测。首次安装需要联网下载依赖。
-
-```sh
-git clone https://github.com/tommie-04/agent-island-desktop.git
-cd agent-island-desktop
-./install.sh --codex
-```
-
-运行 `./install.sh` 可以只安装桌宠。应用安装在 `~/Applications/Agent Island.app`，使用本机临时签名。当前提供源码安装，没有经过 Apple 公证的 DMG。
 
 ### 允许 Hooks 与验证联动
 
