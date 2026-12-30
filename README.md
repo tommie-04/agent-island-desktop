@@ -8,7 +8,11 @@ A tiny 3D island that lives on your Mac desktop and reacts to Codex activity.
 
 在 Mac 桌面养一座会响应 Codex 的小岛。空闲时风车转动、居民串门，工作时对应的角色会亮起。拖动小岛就能换位置。
 
-![透明背景的 Agent Island 桌面场景](preview.png)
+Mac 实机截图，来自同一次 Codex 工作会话
+
+| 执行命令 | 工具返回 | 发送回复 |
+| :---: | :---: | :---: |
+| ![执行命令](docs/live/run.png) | ![工具返回](docs/live/verify.png) | ![发送回复](docs/live/reply.png) |
 
 **[先在浏览器体验网页作品 ↗](https://tommie-04.github.io/portfolio/agent-island/)** · [安装指引](INSTALL_FOR_AGENTS.md) · [作品集](https://github.com/tommie-04/portfolio)
 
@@ -38,7 +42,18 @@ cd agent-island-desktop
 
 运行 `./install.sh` 可以只安装桌宠。应用安装在 `~/Applications/Agent Island.app`，使用本机临时签名。当前提供源码安装，没有经过 Apple 公证的 DMG。
 
-**完成 Codex 联动**　打开 Codex 设置中的 Hooks，或在 Codex CLI 输入 `/hooks`，检查并信任指向本应用 `Contents/MacOS/Island` 的新增命令。重新开启会话，发出一条小任务，再从 🏝 菜单查看是否收到事件。旧版本若没有 Hooks 管理入口，请先检查 Codex 版本。[官方 Hooks 文档](https://developers.openai.com/codex/hooks/)
+### 允许 Hooks 与验证联动
+
+1. 在 Codex 打开 **Settings → Hooks**，或在 Codex CLI 输入 `/hooks`。找到用户配置中的 Agent Island 条目。
+2. 逐项核对命令。路径应指向你自己的 `~/Applications/Agent Island.app/Contents/MacOS/Island`，参数为 `--hook`。仅对匹配的条目选择信任并启用。七项分别是 `UserPromptSubmit`、`PreToolUse`、`PermissionRequest`、`PostToolUse`、`SubagentStart`、`SubagentStop`、`Stop`。
+3. 在仓库运行 `./install.sh doctor`，确认输出 `7/7 trusted and enabled`。检查命令依赖支持 `hooks/list` 的 Codex CLI。若版本不支持，请在 [Codex Hooks 设置](https://developers.openai.com/codex/hooks/) 中手动核对。
+4. 打开小岛，新建一个 Codex 会话，试试「请运行 git status 并概括结果」。在 🏝 菜单查看「已收到 Codex 事件」。运行 `./install.sh live`，`online` 表示应用在线，`seenHook` 表示本次启动以来收到过 Hook，`seenSession` 表示收到过会话增量。
+
+### 跟随会话计划
+
+在 🏝 勾选「跟随会话计划」，再发一条任务。可以试试「请用 update_plan 列出三步计划，分别检查仓库结构、运行测试、总结结果，每步完成后更新计划」。当 Codex 发出明确的计划更新，中央角色显示已完成数量，🏝 → 本轮计划列出步骤。没有计划的任务只显示实际活动。结束或中断时清空步骤。
+
+想接上已经打开的对话，可以让该对话中的 Codex 在本仓库执行 `./install.sh follow`。它通过 `CODEX_THREAD_ID` 定位本地会话，从连接时刻开始跟随。取消勾选即可停止读取会话。
 
 ### 使用与卸载
 
@@ -59,9 +74,9 @@ cd agent-island-desktop
 
 ### 事件和隐私
 
-Swift 进程以命令行 Hook 身份接收 Codex 的标准输入，只读取事件名和工具名进行分类。它通过本机通知传递活动类别，不写入提示词、文件内容或命令日志，也不替你批准工具调用。桌宠通过 AppKit 浮窗和 WKWebView 渲染本地 Three.js 场景，无需云服务器。
+默认只按 Hook 事件和工具名称分类。可选的计划跟随通过本机通知传递会话文件标识，读取默认目录 `~/.codex/sessions` 下对应 JSONL 的新增记录。多个会话共用小岛，计划跟随最近连接的会话。自定义目录、临时会话或记录格式变化可能使计划不可用。
 
-角色是活动类别的视觉映射。例如出现执行角色表示观察到了命令类工具，子任务事件会触发协作角色。多个会话共享同一座岛。动作会短暂保留，即使没有结束事件也会回到休息状态。工具调用结束不保证测试成功。网页的 Trace 和自由问答保留在网页版。
+计划文字只在本机菜单中显示，最多 32 步，每步 60 字。桌宠不会另存或上传会话、提示词或命令，也不会批准工具调用。屏幕共享时请留意菜单中的计划内容。角色表示活动类型，工具返回后请在 Codex 查看执行结果。若缺少结束事件，活动标签最多保留两分钟。
 
 开发时可运行 `node --test` 检查配置合并与事件状态，运行 `bash macOS/build.sh` 构建应用。
 
@@ -102,13 +117,24 @@ cd agent-island-desktop
 
 For the standalone app, use `./install.sh` in the last step. The installer builds from source, signs the app locally with an ad hoc signature, and installs it at `~/Applications/Agent Island.app`. This release has no notarized DMG.
 
+Captured on macOS during a live Codex session
+
+| Running a command | Tool returned | Sending a reply |
+| :---: | :---: | :---: |
+| ![Running a command](docs/live/run.png) | ![Tool returned](docs/live/verify.png) | ![Sending a reply](docs/live/reply.png) |
+
 ### Connect to Codex
 
-1. Open **Settings → Hooks** in Codex or enter `/hooks` in the Codex CLI.
-2. Review the new commands pointing to `Agent Island.app/Contents/MacOS/Island`. Trust them if they match your installation.
-3. Start a new Codex session and give it a small task. Open the 🏝 menu and look for **已收到 Codex 事件** (“Codex event received”).
+1. Open **Settings → Hooks** or enter `/hooks` in the Codex CLI. Find the user hooks for Agent Island.
+2. Verify the executable points to your own `~/Applications/Agent Island.app/Contents/MacOS/Island` with the argument `--hook`. Trust and enable only matching entries for `UserPromptSubmit`, `PreToolUse`, `PermissionRequest`, `PostToolUse`, `SubagentStart`, `SubagentStop`, and `Stop`.
+3. Run `./install.sh doctor` and look for `7/7 trusted and enabled`. This requires a CLI with `hooks/list` support. You can also review [Hooks in Codex](https://developers.openai.com/codex/hooks/) manually.
+4. With the island open, start a fresh Codex session and ask it to run git status and summarize the result. Run `./install.sh live`. Look for `online` (app running), `seenHook` (hook received since launch), and optionally `seenSession` (session activity received).
 
-If you can’t find the Hooks settings, check your Codex version and the [official Hooks guide](https://developers.openai.com/codex/hooks/).
+### Follow a plan
+
+Enable **🏝 → 跟随会话计划** and ask Codex to use update_plan to inspect the project, run tests and summarize results, updating each step as it goes. Explicit plan updates show a count above the coordinator and individual steps under **本轮计划**. Steps clear when the turn ends or is interrupted. Tasks without a plan show activity alone.
+
+To attach an existing chat, ask Codex in that chat to run `./install.sh follow` from this repository. It uses `CODEX_THREAD_ID` to locate the local session and starts at the end of the file. Uncheck the menu item to stop following.
 
 ### Use, update, or uninstall
 
@@ -129,8 +155,8 @@ To update, quit the app, pull the latest changes, and rerun the installer. Befor
 
 ### Activity and privacy
 
-The Swift hook receives Codex events through standard input. It uses the event and tool names to classify activity, then passes the category to the app through a local notification. It does not log prompts, file contents, or commands, and it never approves tool calls. An AppKit panel hosts the Three.js scene in a WKWebView. No cloud server is required.
+By default the app classifies hook events by event and tool name. Optional plan tracking passes a session file identifier through local notifications and reads new JSONL records for the most recently attached session under `~/.codex/sessions`. Custom paths, ephemeral sessions and changes to this file format can affect tracking. All sessions share the island.
 
-Characters represent activity categories. Multiple Codex sessions share one island. Animations return to idle after a short interval, even if no completion event arrives. A tool finishing tells you it stopped running. Check the actual test output to confirm whether it passed.
+Plan titles appear only in the local menu, up to 32 steps of 60 characters each. Be mindful when sharing your screen. The app neither saves nor uploads transcripts, prompts or commands, and never approves tools. Check Codex for actual tool results. Activity labels expire after at most two minutes if an end event is missing.
 
 For development, run `node --test` to check hook merging and activity state. After installing dependencies, run `bash macOS/build.sh` to build the app.

@@ -566,10 +566,10 @@ let clock=0,prev=performance.now(),active=new Map(),ready=false
 const center=new V(),yaw=0,zoom=1,state=tracker()
 let demoStart=null,step=0
 const routine=['plan','read','spawn','tool','edit','run','verify','join','finish']
-window.islandEvent=kind=>{
+window.islandEvent=(kind,progress)=>{
  if(kind==='demo'){demoStart=clock;step=0;return}
  demoStart=null
- state.accept(kind,clock)
+ state.accept(kind,clock,progress)
 }
 const duties=['巡看白板','整理书架','检查工具','查看仪表','整理文件','检查工作台','巡视信箱','喝茶']
 function idleMode(i){

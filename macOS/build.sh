@@ -7,6 +7,6 @@ mkdir -p "$out/MacOS" "$out/Resources"
 npm run build
 cp dist/index.html "$out/Resources/"
 cp macOS/Info.plist "$out/"
-swiftc -swift-version 5 -target "$(uname -m)-apple-macosx13.0" -O -module-cache-path "${TMPDIR:-/tmp}/agent-island-swift-$(id -u)" macOS/main.swift -o "$out/MacOS/Island"
+swiftc -swift-version 5 -target "$(uname -m)-apple-macosx13.0" -O -module-cache-path "${TMPDIR:-/tmp}/agent-island-swift-$(id -u)" macOS/Session.swift macOS/main.swift -o "$out/MacOS/Island"
 codesign --force --sign - "dist/Agent Island.app"
 codesign --verify --strict "dist/Agent Island.app"

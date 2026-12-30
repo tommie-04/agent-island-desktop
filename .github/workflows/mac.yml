@@ -15,6 +15,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node --test
       - run: bash macOS/build.sh
+      - run: swiftc macOS/Session.swift tests/main.swift -o dist/session-check && dist/session-check
       - name: Verify hook classification
         run: |
           result=$(echo '{"hook_event_name":"PreToolUse","tool_name":"Bash"}' | "dist/Agent Island.app/Contents/MacOS/Island" --classify)

@@ -35,6 +35,9 @@ case "${1:-install}" in
   connect) owned && test -x "$exe" || exit 1; node macOS/hooks.mjs connect ;;
   disconnect) node macOS/hooks.mjs disconnect ;;
   status) owned || exit 1; node macOS/hooks.mjs status ;;
+  live) "$exe" --live ;;
+  follow) "$exe" --follow ;;
+  doctor) node macOS/doctor.mjs ;;
   check) "$exe" --check ;;
   demo) "$exe" --demo ;;
   uninstall)
@@ -43,5 +46,5 @@ case "${1:-install}" in
     node macOS/hooks.mjs disconnect
     mv "$target" "$HOME/.Trash/Agent Island-$(uuidgen).app"
     ;;
-  *) echo 'Usage: ./install.sh [--codex|connect|status|check|demo|disconnect|uninstall]'; exit 2 ;;
+  *) echo 'Usage: ./install.sh [--codex|connect|status|doctor|live|follow|check|demo|disconnect|uninstall]'; exit 2 ;;
 esac
