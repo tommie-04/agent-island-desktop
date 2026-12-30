@@ -18,7 +18,7 @@ if(!dict(doc)||('hooks' in doc&&!dict(doc.hooks)))throw Error('Unexpected hooks 
 const hooks=doc.hooks??={}
 let found=0,changed=false
 for(const name of events){
- const entries=hooks[name]??[]
+ const entries=Object.hasOwn(hooks,name)?hooks[name]:[]
  if(!Array.isArray(entries)||entries.some(e=>!Array.isArray(e?.hooks)))throw Error('Invalid event '+name)
  const ours=h=>h?.type==='command'&&h.command===command
  if(entries.some(e=>e.hooks.some(ours))){
