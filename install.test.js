@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
-import {mkdtempSync,readFileSync,writeFileSync,readdirSync} from 'node:fs'
+import {mkdtempSync,readFileSync,writeFileSync,readdirSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {tracker} from './activity.js'
@@ -38,4 +38,16 @@ test('A running command stays visible until a result, and completion resets prog
  assert.equal(t.visible(32).get(0).text,'已完成 1/3')
  t.accept('finish',40)
  assert.equal(t.visible(45).size,0)
+})
+test('Connecting refuses a null event without rewriting the hooks file',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'island-invalid-'))
+ t.after(()=>rmSync(dir,{recursive:true,force:true}))
+ const path=join(dir,'hooks.json')
+ const original='{"hooks":{"Stop":null}}'
+ writeFileSync(path,original)
+ assert.throws(()=>execFileSync(process.execPath,['macOS/hooks.mjs','connect'],{
+  env:{...process.env,CODEX_HOME:dir},stdio:'pipe'
+ }),/Invalid event Stop/)
+ assert.equal(readFileSync(path,'utf8'),original)
+ assert.deepEqual(readdirSync(dir),['hooks.json'])
 })
