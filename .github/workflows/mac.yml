@@ -1,0 +1,21 @@
+name: macOS build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: node --test
+      - run: bash macOS/build.sh
+      - name: Verify hook classification
+        run: |
+          result=$(echo '{"hook_event_name":"PreToolUse","tool_name":"Bash"}' | "dist/Agent Island.app/Contents/MacOS/Island" --classify)
+          test "$result" = run
